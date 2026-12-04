@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+xai_outputs/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vscode/
+.env
+.env.*
+venv/
+<<<<<<< HEAD
+.venv/
+disease_knowledge/
+=======
+.venv/
+>>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
