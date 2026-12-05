@@ -438,6 +438,14 @@ class DiseaseKnowledgeBase:
             answer = answer.strip()
             print("RAW MODEL ANSWER:", ascii(answer), flush=True)
             answer = self._keep_cited_sentences(answer)
+            # Drop image claims the visual model does not support, keep the rest.
+            answer = "\n".join(filter(None, (
+                " ".join(
+                    s for s in re.split(r"(?<=[.!?])\s+", line)
+                    if self._visual_claims_are_supported(s, image_observations)
+                )
+                for line in answer.splitlines()
+            ))) or answer
             if (
                 self._has_valid_citations(
                     answer, sources, allow_uncited_visual=bool(image_observations or image_provided)
