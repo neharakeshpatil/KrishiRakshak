@@ -361,7 +361,9 @@ class DiseaseKnowledgeBase:
             f"DOCUMENT CONTEXT:\n{evidence_text}\n\n"
             f"IMAGE OBSERVATIONS (uncertain; may be empty):\n{image_text}\n\n"
             f"EXISTING PREDICTION CONTEXT (unconfirmed; may be empty):\n{prediction_text}\n\n"
-            f"USER QUESTION:\n{question}\n\nGenerate a concise answer."
+            f"USER QUESTION:\n{question}\n\nGenerate a concise answer. End EVERY sentence with a source ID "
+            "before the full stop, like this: Fever is common [1]. Do not write an introduction or any "
+            "sentence without a source ID."
         )
         return system_prompt, user_prompt
 
@@ -434,6 +436,8 @@ class DiseaseKnowledgeBase:
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("empty answer")
             answer = answer.strip()
+            print("RAW MODEL ANSWER:", ascii(answer), flush=True)
+            answer = self._keep_cited_sentences(answer)
             if (
                 self._has_valid_citations(
                     answer, sources, allow_uncited_visual=bool(image_observations or image_provided)
@@ -447,6 +451,29 @@ class DiseaseKnowledgeBase:
             return "I couldn't produce a grounded answer from the available veterinary references. Please try rephrasing your question.", "generation_rejected", None
         except Exception as exc:
             raise KnowledgeServiceError("The configured answer-generation service could not be reached") from exc
+
+    @staticmethod
+    def _keep_cited_sentences(answer):
+        """Tidy citation style and drop uncited sentences before validation."""
+        # "[1, 2]" -> "[1] [2]"
+        answer = re.sub(
+            r"\[(\d+(?:\s*,\s*\d+)+)\]",
+            lambda m: " ".join(f"[{n.strip()}]" for n in m.group(1).split(",")),
+            answer,
+        )
+        # "text. [1]" -> "text [1]."
+        answer = re.sub(r"([.!?])[ \t]*((?:\[\d+\][ \t]*)*\[\d+\])", r" \2\1", answer)
+        lines = []
+        for line in answer.splitlines():
+            kept = [
+                s for s in re.split(r"(?<=[.!?])\s+", line.strip())
+                if re.search(r"\[\d+\]", s)
+                or DiseaseKnowledgeBase._is_visual_statement(s)
+            ]
+            if kept:
+                lines.append(" ".join(kept))
+        # If nothing is cited, return the original so validation rejects it.
+        return "\n".join(lines) or answer
 
     @staticmethod
     def _is_visual_statement(sentence):

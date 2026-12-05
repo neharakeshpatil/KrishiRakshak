@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 import os
-<<<<<<< HEAD
 import re
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 import string
 from functools import lru_cache
 from typing import Any, Dict, Tuple
@@ -16,7 +13,6 @@ from PIL import Image
 MODEL_ID = "Salesforce/blip-vqa-base"
 DESCRIPTION_QUESTION = "What animal is shown?"
 DESCRIPTION_SIZE = (320, 320)
-<<<<<<< HEAD
 _UNSUPPORTED_OUTPUT = re.compile(
     r"\b(got shot|was shot|shot by|gunshot|bullet|diagnos(?:ed|is)|treat(?:ment|ed)?|"
     r"antibiotic|medicine|dosage|prescription|lumpy skin disease|mastitis|foot.and.mouth disease)\b",
@@ -35,8 +31,6 @@ _FEATURE_ALIASES = {
     "color": {"black", "white", "brown", "red", "pink", "gray", "grey", "yellow", "blue"},
 }
 _ANIMALS = {"cow", "cattle", "calf", "calves", "buffalo", "horse", "sheep", "goat"}
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 
 
 @lru_cache(maxsize=1)
@@ -66,16 +60,7 @@ def _load_vqa_model() -> Tuple[Any, Any, Any, Any]:
     return processor, model, torch, device
 
 
-<<<<<<< HEAD
 def _run_vqa_model(image: Image.Image, question: str) -> str:
-=======
-def answer_question(image: Image.Image, question: str) -> Dict[str, str]:
-    """Answer a natural-language question about an image with local BLIP inference.
-
-    This general-purpose image question-answering model is not a veterinary
-    diagnostic system.
-    """
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
     if not isinstance(image, Image.Image):
         raise TypeError("image must be a PIL.Image.Image")
     if not isinstance(question, str) or not question.strip():
@@ -99,7 +84,6 @@ def answer_question(image: Image.Image, question: str) -> Dict[str, str]:
     except Exception as exc:
         raise RuntimeError("BLIP could not answer the question for this image.") from exc
 
-<<<<<<< HEAD
     return answer
 
 
@@ -150,11 +134,6 @@ def answer_question(image: Image.Image, question: str) -> Dict[str, str]:
     if not result["image_observations"]:
         raise RuntimeError("BLIP returned no reliable, relevant observation for this question.")
     return {"question": result["question"], "answer": result["image_observations"]}
-=======
-    if not answer:
-        raise RuntimeError("BLIP returned an empty answer for this image and question.")
-    return {"question": question, "answer": answer}
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 
 
 def describe_image(image: Image.Image) -> str:

@@ -1,5 +1,4 @@
 import os
-<<<<<<< HEAD
 
 # Avoid the "libiomp5md.dll already initialized" abort when TensorFlow and
 # PyTorch (used by BLIP) share one process on Windows.
@@ -10,10 +9,6 @@ import logging
 import random
 import base64
 import json
-=======
-import random
-import base64
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 from uuid import uuid4
 from io import BytesIO
 import numpy as np
@@ -34,7 +29,6 @@ from biomarker_extraction import extract_biomarkers
 from ebdre.engine import safe_run_ebdre_pipeline
 from mobilenet_gradcam import explain_saved_mobilenet
 from rf_shap_explainer import explain_rf_prediction
-<<<<<<< HEAD
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("krishirakshak")
@@ -74,14 +68,10 @@ except Exception as exc:  # noqa: BLE001
 
     class KnowledgeServiceError(Exception):
         pass
-=======
-from vqa_service import answer_question, describe_image
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 
 app = Flask(__name__)
 CORS(app)
 
-<<<<<<< HEAD
 _knowledge_base = None
 
 
@@ -109,19 +99,14 @@ def describe_error(exc):
     cause = exc.__cause__ or exc.__context__
     return f"{exc} | cause: {cause!r}" if cause else str(exc)
 
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 # -----------------------------
 # CONFIG & INFO
 # -----------------------------
 IMG_SIZE = (224, 224)
-<<<<<<< HEAD
 ASSISTANT_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 ASSISTANT_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "BMP"}
 ASSISTANT_IMAGE_MAX_BYTES = 12 * 1024 * 1024
 ASSISTANT_IMAGE_MAX_PIXELS = 20_000_000
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 XAI_OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "xai_outputs")
 
 DISEASE_INFO = {
@@ -179,7 +164,6 @@ def encode_image_base64(img_path):
     except Exception as e:
         return None
 
-<<<<<<< HEAD
 
 def read_assistant_image(uploaded_file):
     """Decode a bounded, supported image upload for assistant analysis."""
@@ -210,8 +194,6 @@ def read_assistant_image(uploaded_file):
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ValueError("The uploaded file is not a valid, decodable image.") from exc
 
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 def get_progression_images(disease):
     if disease == "healthy" or disease.lower() == "healthy":
         return {}
@@ -234,14 +216,11 @@ def get_progression_images(disease):
 def serve_result_image(filename):
     return send_from_directory(XAI_OUTPUT_DIR, filename)
 
-<<<<<<< HEAD
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok", "startup_warnings": STARTUP_WARNINGS})
 
 
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 @app.route("/vqa", methods=["POST"])
 def answer_vqa():
     if "image" not in request.files:
@@ -256,21 +235,13 @@ def answer_vqa():
         return jsonify({"error": "A question is required"}), 400
 
     try:
-<<<<<<< HEAD
         image = read_assistant_image(uploaded_file)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-=======
-        with Image.open(uploaded_file) as source_image:
-            image = source_image.convert("RGB")
-    except (UnidentifiedImageError, OSError):
-        return jsonify({"error": "Uploaded file is not a valid image"}), 400
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 
     try:
         return jsonify(answer_question(image, question))
     except RuntimeError as exc:
-<<<<<<< HEAD
         log.exception("/vqa failed")
         return jsonify({"error": describe_error(exc)}), 503
 
@@ -346,9 +317,6 @@ def ask_disease_knowledge():
     except Exception as exc:  # noqa: BLE001
         log.exception("/knowledge/ask failed")
         return jsonify({"error": f"Assistant request failed: {exc}"}), 500
-=======
-        return jsonify({"error": str(exc)}), 503
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 
 @app.route("/predict", methods=["POST"])
 def predict():
@@ -426,21 +394,14 @@ def predict():
                     _external=True,
                 )
         except Exception as e:
-<<<<<<< HEAD
             log.exception("biomarker extraction failed")
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
             result_images["biomarker_image_error"] = str(e)
 
         try:
             result_images["visual_description"] = describe_image(img)
         except Exception as e:
-<<<<<<< HEAD
             log.exception("visual description failed")
             result_images["visual_description_error"] = describe_error(e)
-=======
-            result_images["visual_description_error"] = str(e)
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
 
         xai_result = {}
         try:
@@ -461,10 +422,7 @@ def predict():
             )
             xai_result["random_forest_shap"] = shap_result
         except Exception as e:
-<<<<<<< HEAD
             log.exception("Random Forest SHAP failed")
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
             xai_result["random_forest_shap_error"] = str(e)
 
         try:
@@ -481,10 +439,7 @@ def predict():
             )
             xai_result["saved_mobilenet_gradcam"] = gradcam_result
         except Exception as e:
-<<<<<<< HEAD
             log.exception("Grad-CAM failed")
-=======
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
             xai_result["saved_mobilenet_gradcam_error"] = str(e)
         
         return jsonify({
@@ -516,7 +471,6 @@ def predict():
         })
         
     except Exception as e:
-<<<<<<< HEAD
         log.exception("/predict failed")
         return jsonify({"error": str(e)}), 500
 
@@ -531,9 +485,3 @@ if __name__ == "__main__":
         use_reloader=False,
         threaded=True,
     )
-=======
-        return jsonify({"error": str(e)}), 500
-
-if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
->>>>>>> 6dbeacbf5041d0cff19a04a4d1ce6bb041978e8c
