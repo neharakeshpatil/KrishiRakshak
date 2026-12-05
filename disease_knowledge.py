@@ -347,7 +347,7 @@ class DiseaseKnowledgeBase:
             f"{message['role']}: {message['content']}" for message in history
         ) or "(No earlier conversation.)"
         evidence_text = "\n\n".join(
-            f"[{source['id']}] {source['filename']}, page {source['page']}: {source['excerpt']}"
+            f"[{source['id']}] {source['filename']}, page {source['page']}: {re.sub(chr(92) + '[[0-9 ,' + chr(8211) + '-]+' + chr(92) + ']', '', source['excerpt'])}"
             for source in sources
         ) or "(No relevant document passages were retrieved.)"
         image_text = image_observations or (
@@ -437,12 +437,17 @@ class DiseaseKnowledgeBase:
                 raise ValueError("empty answer")
             answer = answer.strip()
             print("RAW MODEL ANSWER:", ascii(answer), flush=True)
+            if not re.search(r"\[\d", answer) and re.search(r"find enough information|cannot be determined|cannot determine", answer, re.I):
+                return "I couldn't find enough information about this in the available veterinary references.", "no_evidence", None
             answer = self._keep_cited_sentences(answer)
             # Drop image claims the visual model does not support, keep the rest.
             answer = "\n".join(filter(None, (
                 " ".join(
                     s for s in re.split(r"(?<=[.!?])\s+", line)
                     if self._visual_claims_are_supported(s, image_observations)
+                    and (self._is_visual_statement(s) or (
+                        self._has_valid_citations(s, sources)
+                        and self._is_grounded_in_sources(s, sources)))
                 )
                 for line in answer.splitlines()
             ))) or answer

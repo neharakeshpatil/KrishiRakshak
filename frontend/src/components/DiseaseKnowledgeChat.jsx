@@ -256,7 +256,7 @@ function DiseaseKnowledgeChat({ reviewImage = null, predictionContext = null }) 
             {message.role === 'user' && <span className="user-avatar" aria-hidden="true">You</span>}
           </article>
         ))}
-        {messages.length === 1 && !loading && (
+        {!loading && (
           <div className="assistant-suggestions" aria-label="Suggested questions">
             {SUGGESTED_QUESTIONS.map((question) => (
               <button key={question} type="button" onClick={() => void sendQuestion(question, null)}>

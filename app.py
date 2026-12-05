@@ -306,6 +306,10 @@ def ask_disease_knowledge():
                 result["image_observations"] = image_analysis["image_observations"]
         if prediction_context:
             result["prediction_context"] = prediction_context
+        observed = (image_analysis or {}).get("image_observations")
+        if observed and result.get("answer_mode") == "no_evidence":
+            result["answer"] = f"From the image, the visual model suggests: {observed}. This is not a diagnosis."
+            result["sources"] = []
         return jsonify(result)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
