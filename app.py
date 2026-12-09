@@ -72,6 +72,10 @@ except Exception as exc:  # noqa: BLE001
 app = Flask(__name__)
 CORS(app)
 
+from cattle import bp as cattle_bp
+
+app.register_blueprint(cattle_bp)
+
 _knowledge_base = None
 
 

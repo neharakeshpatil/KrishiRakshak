@@ -1,0 +1,15 @@
+.farmer-nav-button, .farmer-save-prompt, .farmer-close {
+  border: 1px solid var(--kr-green); border-radius: 999px; padding: 8px 16px; cursor: pointer; font: inherit;
+}
+.farmer-nav-button, .farmer-close { background: var(--kr-white); color: var(--kr-green); }
+.farmer-save-prompt {
+  position: fixed; right: 20px; bottom: 20px; z-index: 20;
+  background: var(--kr-green); color: var(--kr-white); box-shadow: var(--kr-shadow);
+}
+.farmer-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(23, 61, 44, 0.35); }
+.farmer-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 31; width: min(520px, 100%);
+  box-sizing: border-box; overflow-y: auto; padding: 16px; background: var(--kr-paper); box-shadow: var(--kr-shadow);
+}
+.farmer-drawer .cattle { margin: 12px 0; padding: 18px; }
+.farmer-nav-button { flex: 0 0 auto; padding: 6px 14px; font-size: 12px; font-weight: 600; }

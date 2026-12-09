@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useRef, useState } from 'react'
 import './App.css'
 import './Dashboard.css'
+import FarmerDrawer from './components/FarmerDrawer'
 import BiomarkerDetails from './components/BiomarkerDetails'
 import ClinicalSummary from './components/ClinicalSummary'
 import DiseaseKnowledgeChat from './components/DiseaseKnowledgeChat'
@@ -92,6 +93,7 @@ function App() {
           <a href="#visual-evidence">Image evidence</a>
           <a href="#knowledge">Disease knowledge</a>
           <a href="#knowledge">Ask the assistant</a>
+          <FarmerDrawer result={result} />
         </nav>
         <div className="workspace-status"><span /> Image review workspace</div>
       </header>
